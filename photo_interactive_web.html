@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Y2K Retro Photo Booth & Gesture Interactive World</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mac-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", sans-serif;
+      --pixel-font: 'Press Start 2P', monospace;
+      --vt-font: 'VT323', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      font-family: var(--mac-font);
+    }
+
+    /* =========================================
+       页面转场遮罩
+       ========================================= */
+    #black-curtain {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #black-curtain.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =========================================
+       页面一：Start 开始页面（复古拍照亭与ASCII百合花朵）
+       ========================================= */
+    #page-1 {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .ascii-flower-layer {
+      position: absolute;
+      bottom: -6%;
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4vw;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(150px);
+      animation: asciiRise 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes asciiRise {
+      0% {
+        opacity: 0;
+        transform: translateY(160px) scale(0.96);
+      }
+      100% {
+        opacity: 0.94;
+        transform: translateY(0px) scale(1);
+      }
+    }
+
+    .ascii-art {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(7px, 1.05vw, 13px);
+      line-height: 1.05;
+      color: #f4a4c0;
+      text-shadow: 0 0 8px rgba(244, 164, 192, 0.65), 0 0 18px rgba(255, 130, 180, 0.3);
+      white-space: pre;
+      animation: asciiBreathe 4.5s ease-in-out infinite alternate;
+    }
+
+    .ascii-art.right {
+      transform: scaleX(-1);
+      animation-delay: 1.5s;
+    }
+
+    @keyframes asciiBreathe {
+      0% {
+        filter: brightness(0.88) drop-shadow(0 0 4px rgba(255, 160, 200, 0.4));
+      }
+      100% {
+        filter: brightness(1.18) drop-shadow(0 0 12px rgba(255, 182, 213, 0.85));
+      }
+    }
+
+    .photobooth-wrapper {
+      position: relative;
+      z-index: 2;
+      width: min(74vw, 330px);
+      height: min(78vh, 510px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.95));
+    }
+
+    .photobooth-cabinet {
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      background: linear-gradient(135deg, #5d3a24 0%, #3d2314 48%, #28150b 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 215, 180, 0.25),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.7),
+        0 0 0 2px #1c0e07;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 68% 32%;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photobooth-cabinet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 2px,
+        rgba(0, 0, 0, 0.08) 2px,
+        rgba(0, 0, 0, 0.08) 6px
+      );
+      pointer-events: none;
+    }
+
+    .booth-interior {
+      position: relative;
+      border-radius: 22px 6px 6px 22px;
+      background: linear-gradient(180deg, #1b1815 0%, #d8cfc2 62%, #4a2e1b 63%, #2b180d 100%);
+      box-shadow: inset 0 12px 28px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .booth-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22%;
+      background: repeating-linear-gradient(
+        90deg,
+        #4e301d 0px,
+        #4e301d 22px,
+        #241309 22px,
+        #241309 24px
+      );
+      border-top: 2px solid #1d0e06;
+    }
+
+    .booth-seat {
+      position: absolute;
+      bottom: 22%;
+      left: 0;
+      width: 68%;
+      height: 24%;
+      background: linear-gradient(180deg, #432818 0%, #2a170c 100%);
+      border-right: 3px solid #1b0d06;
+      z-index: 2;
+    }
+    .booth-seat::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: -4px;
+      right: -8px;
+      height: 18px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #2b2b2e 0%, #111113 100%);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+
+    .curtain-rod {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: #17120e;
+      z-index: 6;
+    }
+
+    /* 统一纯肉色丝绸质感帘子，轻柔波浪摆动 */
+    .velvet-curtain-group {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      right: 0;
+      height: 66%;
+      display: flex;
+      z-index: 5;
+      transform-origin: top center;
+      animation: curtainSway 4.8s ease-in-out infinite;
+    }
+
+    .curtain-front {
+      width: 44%;
+      height: 106%;
+      background:
+        linear-gradient(115deg, rgba(255, 250, 246, 0.34) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 244, 238, 0.24) 78%, rgba(255, 255, 255, 0) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #e8beac 0px,
+          #edc5b4 10px,
+          #e4b8a5 20px
+        );
+      background-color: #e8beac;
+      border-radius: 0 0 6px 4px;
+      box-shadow: 6px 8px 18px rgba(0, 0, 0, 0.52), inset 0 0 12px rgba(255, 245, 240, 0.32);
+      transform-origin: top left;
+      animation: curtainFrontWave 3.2s ease-in-out infinite alternate;
+    }
+
+    .curtain-back {
+      width: 56%;
+      height: 88%;
+      background:
+        linear-gradient(160deg, rgba(255, 248, 244, 0.22) 0%, rgba(210, 165, 146, 0.16) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #e8beac 0px,
+          #ecc4b3 15px,
+          #e2b5a2 30px
+        );
+      background-color: #e8beac;
+      box-shadow: inset 0 12px 22px rgba(0, 0, 0, 0.38);
+      border-bottom: 2px solid #d5a894;
+      transform-origin: top right;
+      animation: curtainBackWave 3.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes curtainSway {
+      0%, 100% { transform: skewX(0deg); }
+      35% { transform: skewX(1.3deg); }
+      70% { transform: skewX(-1.1deg); }
+    }
+
+    @keyframes curtainFrontWave {
+      0% { transform: scaleX(1) skewX(0deg); }
+      100% { transform: scaleX(0.95) skewX(2.4deg); }
+    }
+
+    @keyframes curtainBackWave {
+      0% { transform: scaleY(1) skewX(0deg); }
+      100% { transform: scaleY(0.985) skewX(-1.6deg); }
+    }
+
+    .booth-side-panel {
+      position: relative;
+      border-radius: 6px 22px 22px 6px;
+      background: linear-gradient(180deg, #4b2e1b 0%, #362012 50%, #27160b 100%);
+      border-left: 2px solid #1b0d06;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 8px 36px;
+    }
+
+    .booth-lightbox-slit {
+      width: 12px;
+      height: 76px;
+      background: #fffdf7;
+      border-radius: 3px;
+      box-shadow: 0 0 18px rgba(255, 250, 230, 0.9);
+      align-self: flex-start;
+      margin-left: -6px;
+      opacity: 0.92;
+    }
+
+    .photo-dispenser-slot {
+      width: 82%;
+      height: 30px;
+      background: #140d09;
+      border: 3px solid #2b211a;
+      border-radius: 4px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-dispenser-slot::after {
+      content: "";
+      width: 78%;
+      height: 12px;
+      background: linear-gradient(90deg, #8c6d46, #c5a373, #7a5c38);
+      border-radius: 2px;
+    }
+
+    #welcome-prompt-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #welcome-prompt-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #welcome-text-btn {
+      font-family: var(--pixel-font);
+      font-size: clamp(14px, 2.3vw, 26px);
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 18px 26px;
+      border: 2px dashed rgba(255, 182, 213, 0.78);
+      border-radius: 8px;
+      text-align: center;
+      line-height: 1.6;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-shadow:
+        2px 2px 0px #d94e8a,
+        0 0 14px rgba(255, 182, 213, 0.95);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), inset 0 0 16px rgba(255, 182, 213, 0.25);
+      animation: pixelPulseFade 2.2s ease-in-out infinite;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    #welcome-text-btn:hover {
+      transform: scale(1.05);
+      background: rgba(35, 12, 24, 0.85);
+      border-color: #ffb6d5;
+    }
+
+    @keyframes pixelPulseFade {
+      0%, 100% { opacity: 0.45; transform: scale(0.99); }
+      50% { opacity: 1; transform: scale(1.015); }
+    }
+
+    .click-hint-sub {
+      position: absolute;
+      bottom: 26px;
+      font-family: var(--vt-font);
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: rgba(244, 164, 192, 0.6);
+      z-index: 5;
+      animation: pixelPulseFade 2.8s infinite;
+    }
+
+    /* =========================================
+       页面二：手势互动全屏页面（Mac OS Classic 复古界面）
+       ========================================= */
+    #page-3 {
+      position: fixed;
+      inset: 0;
+      background: #141218;
+      display: none;
+      flex-direction: column;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    #page-3.active {
+      display: flex;
+    }
+
+    .mac-menubar {
+      position: relative;
+      z-index: 50;
+      height: 28px;
+      width: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #ececec 100%);
+      border-bottom: 1px solid #8e8e8e;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #111111;
+    }
+
+    .mac-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mac-menu-item {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .mac-menu-item:hover {
+      background: #2b6be6;
+      color: #ffffff;
+    }
+
+    .mac-menu-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .mac-battery {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mac-battery-body {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #222;
+      border-radius: 2.5px;
+      padding: 1px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .mac-battery-body::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      background: #222;
+      border-radius: 0 1px 1px 0;
+    }
+    .mac-battery-fill {
+      width: 88%;
+      height: 100%;
+      background: #222;
+      border-radius: 1px;
+    }
+
+    .interactive-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 28px);
+      overflow: hidden;
+      background: #0d0c10;
+    }
+
+    #webcam-video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #base-canvas, #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #base-canvas { z-index: 1; }
+    #fx-canvas { z-index: 3; pointer-events: auto; }
+
+    /* 第五组：闭眼复古听歌 20% 粉色滤镜 */
+    #pink-music-filter {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: rgba(255, 165, 205, 0.20);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #pink-music-filter.active {
+      opacity: 1;
+    }
+
+    /* 第三组：丘比特全屏大爱心镂空相框（突然显现，无艺术字） */
+    #cupid-frame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: none;
+    }
+
+    #cupid-frame-overlay.active {
+      display: block;
+    }
+
+    .cupid-heart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 22px rgba(255, 95, 172, 0.82));
+    }
+
+    /* 复古加载进度弹窗 */
+    #mac-loading-modal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 40;
+      width: min(88vw, 360px);
+      background: #ececec;
+      border: 2px solid #222;
+      border-radius: 10px;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.65);
+      padding: 16px;
+      color: #111;
+    }
+
+    .mac-window-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #999;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .mac-progress-track {
+      width: 100%;
+      height: 14px;
+      background: #fff;
+      border: 1.5px solid #333;
+      border-radius: 6px;
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .mac-progress-bar {
+      height: 100%;
+      width: 25%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f472b6,
+        #f472b6 8px,
+        #fb7185 8px,
+        #fb7185 16px
+      );
+      border-radius: 4px;
+      transition: width 0.35s ease;
+    }
+
+    /* 手势指南与模拟演示抽屉 */
+    #gesture-guide-drawer {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 35;
+      width: min(92vw, 315px);
+      background: rgba(248, 246, 250, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid #222;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 12px;
+      color: #18181b;
+      font-size: 12px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    #gesture-guide-drawer.collapsed {
+      transform: translateX(calc(100% + 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .guide-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.12);
+      background: #ffffff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guide-item-btn:hover {
+      background: #fdf2f8;
+      border-color: #f472b6;
+      transform: translateX(-2px);
+    }
+
+    .guide-item-btn.active-mode {
+      background: #fce7f3;
+      border-color: #ec4899;
+      box-shadow: 0 0 0 1px #ec4899;
+    }
+
+    /* 底部红色像素风格视频录制按钮 */
+    .pixel-rec-dock {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-rec-btn {
+      font-family: var(--pixel-font);
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #ffffff;
+      background: #e62236;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      text-shadow: 2px 2px 0 #7a0814;
+      box-shadow:
+        inset -4px -4px 0 0 #a30f20,
+        inset 4px 4px 0 0 #ff6b7a,
+        0 -3px 0 0 #1a0508,
+        0 3px 0 0 #1a0508,
+        -3px 0 0 0 #1a0508,
+        3px 0 0 0 #1a0508,
+        0 6px 0 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s steps(2);
+    }
+
+    .pixel-rec-btn:hover {
+      background: #f22e42;
+      transform: translateY(-2px);
+    }
+
+    .pixel-rec-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset -2px -2px 0 0 #a30f20,
+        inset 2px 2px 0 0 #ff6b7a,
+        0 -3px 0 0 #1a0508,
+        0 3px 0 0 #1a0508,
+        -3px 0 0 0 #1a0508,
+        3px 0 0 0 #1a0508,
+        0 2px 0 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .pixel-rec-icon {
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      box-shadow: 2px 2px 0 #7a0814;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .pixel-rec-btn.recording {
+      background: #b81224;
+      animation: pixelRecPulse 1s steps(2) infinite;
+    }
+
+    .pixel-rec-btn.recording .pixel-rec-icon {
+      background: #ffe066;
+    }
+
+    @keyframes pixelRecPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+
+    #camera-flash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease-out;
+    }
+
+    #snapshot-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #snapshot-modal.active { display: flex; }
+
+    .photobooth-strip-card {
+      background: #fff;
+      padding: 14px 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #222;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      max-width: min(90vw, 460px);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .mac-menu-hide-sm { display: none; }
+      .ascii-flower-layer { padding: 0 1vw; bottom: 0; }
+      .pixel-rec-btn { padding: 10px 16px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="black-curtain"></div>
+  <div id="camera-flash"></div>
+
+  <!-- =========================================================
+       页面一：Start 开始页面（黑色背景 + 生长ASCII花朵 + 纯肉色丝绸帘子拍照亭）
+       ========================================================= -->
+  <section id="page-1" aria-label="Start Page">
+    <div class="ascii-flower-layer" aria-hidden="true">
+      <pre class="ascii-art left" id="ascii-left"></pre>
+      <pre class="ascii-art right" id="ascii-right"></pre>
+    </div>
+
+    <div class="photobooth-wrapper" id="photobooth-box">
+      <div class="photobooth-cabinet">
+        <div class="booth-interior">
+          <div class="curtain-rod"></div>
+          <div class="velvet-curtain-group">
+            <div class="curtain-front"></div>
+            <div class="curtain-back"></div>
+          </div>
+          <div class="booth-seat"></div>
+          <div class="booth-floor"></div>
+        </div>
+        <div class="booth-side-panel">
+          <div class="booth-lightbox-slit"></div>
+          <div class="photo-dispenser-slot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="welcome-prompt-overlay">
+      <button id="welcome-text-btn" type="button">Welcome to my world...</button>
+    </div>
+
+    <div class="click-hint-sub" id="page1-subhint">[ CLICK ANYWHERE TO ENTER ]</div>
+  </section>
+
+  <!-- =========================================================
+       页面二：手势互动全屏页面（Mac OS Classic 复古界面）
+       ========================================================= -->
+  <section id="page-3" aria-label="Gesture Interactive Booth">
+    <header class="mac-menubar">
+      <div class="mac-menu-left">
+        <span class="mac-menu-item flex items-center" title="System">
+          <svg width="13" height="15" viewBox="0 0 170 170" fill="currentColor">
+            <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.06-7.89-9.18-16.96-12.37-27.21-3.19-10.25-4.78-20.14-4.78-29.67 0-11.26 2.83-20.69 8.49-28.29 5.66-7.6 12.82-11.53 21.48-11.78 4.48 0 9.68 1.32 15.6 3.96 5.91 2.64 9.72 3.99 11.43 4.05 1.38 0 5.58-1.57 12.6-4.7 7.01-3.13 12.92-4.49 17.73-4.08 13.21 1.07 23.16 6.29 29.85 15.66-11.84 7.18-17.66 17.16-17.46 29.94.19 9.98 3.92 18.27 11.18 24.87 5.06 4.65 11.05 7.45 17.97 8.41-1.45 4.46-3.14 8.79-5.06 12.98zM119.22 31.01c0 7.82-2.86 15.13-8.57 21.92-6.89 8.05-15.22 12.69-24.27 11.96-.14-.96-.22-2-.22-3.11 0-7.51 3.26-15.55 9.05-22.09 2.89-3.31 6.57-6.06 11.04-8.26 4.46-2.19 8.69-3.41 12.68-3.65.2 1.11.29 2.19.29 3.23z"/>
+          </svg>
+        </span>
+        <span class="mac-menu-item font-bold">Finder</span>
+        <span class="mac-menu-item mac-menu-hide-sm">File</span>
+        <span class="mac-menu-item mac-menu-hide-sm">Edit</span>
+        <span class="mac-menu-item mac-menu-hide-sm" id="menu-toggle-guide">View</span>
+        <span class="mac-menu-item mac-menu-hide-sm">Go</span>
+        <span class="mac-menu-item mac-menu-hide-sm">Window</span>
+        <span class="mac-menu-item" id="menu-help-btn">Help</span>
+      </div>
+
+      <div class="mac-menu-right">
+        <button id="toggle-drawer-btn" class="px-2 py-0.5 rounded bg-pink-100 border border-pink-400 text-pink-900 font-semibold text-xs hover:bg-pink-200 transition">
+          ✨ 手势指南 / 演示
+        </button>
+        <div class="mac-battery mac-menu-hide-sm" title="Battery 88%">
+          <div class="mac-battery-body"><div class="mac-battery-fill"></div></div>
+          <span>88%</span>
+        </div>
+        <span class="mac-menu-hide-sm" title="Spotlight">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </span>
+        <span id="mac-clock" class="font-semibold tracking-tight">FEB 13 2:57 PM</span>
+      </div>
+    </header>
+
+    <main class="interactive-stage" id="interactive-stage">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="base-canvas"></canvas>
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- 第五组：20% 粉色滤镜 -->
+      <div id="pink-music-filter"></div>
+
+      <!-- 第三组：丘比特全屏大爱心镂空相框（突然显现，无艺术字） -->
+      <div id="cupid-frame-overlay">
+        <svg class="cupid-heart-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="glitterPink" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffc2e0"/>
+              <stop offset="28%" stop-color="#ff3b9a"/>
+              <stop offset="68%" stop-color="#ff85c2"/>
+              <stop offset="100%" stop-color="#d8006b"/>
+            </linearGradient>
+            <pattern id="sparkleDots" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.4" fill="#ffffff" opacity="0.94"/>
+              <circle cx="9" cy="7" r="1.7" fill="#ffe6f2" opacity="0.96"/>
+              <circle cx="5" cy="10" r="1.1" fill="#ffffff" opacity="0.8"/>
+            </pattern>
+            <path id="fullScreenHeartPath" d="M500,985 C500,985 15,715 15,325 C15,120 165,15 320,15 C418,15 475,75 500,140 C525,75 582,15 680,15 C835,15 985,120 985,325 C985,715 500,985 500,985 Z"/>
+          </defs>
+          <use href="#fullScreenHeartPath" fill="none" stroke="url(#glitterPink)" stroke-width="38" stroke-linejoin="round"/>
+          <use href="#fullScreenHeartPath" fill="none" stroke="url(#sparkleDots)" stroke-width="38" stroke-linejoin="round"/>
+          <use href="#fullScreenHeartPath" fill="none" stroke="#ffffff" stroke-width="3.5" opacity="0.85"/>
+        </svg>
+      </div>
+
+      <!-- MediaPipe 模型加载进度弹窗 -->
+      <div id="mac-loading-modal">
+        <div class="mac-window-titlebar">
+          <span>📸 PhotoBooth Vision OS 9.2</span>
+          <span class="text-xs text-gray-500">AI Tracker</span>
+        </div>
+        <p id="loading-status-text" class="text-xs text-gray-700 mb-2 leading-relaxed">
+          正在唤醒复古镜头与手势识别引擎...
+        </p>
+        <div class="mac-progress-track">
+          <div class="mac-progress-bar" id="loading-progress-bar"></div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button id="skip-camera-btn" class="text-xs px-2.5 py-1 rounded border border-gray-400 bg-white hover:bg-gray-100">
+            先用演示模式体验
+          </button>
+        </div>
+      </div>
+
+      <!-- 手势互动指南与手动模拟面板 -->
+      <aside id="gesture-guide-drawer">
+        <div class="flex items-center justify-between border-b border-gray-300 pb-2 mb-2">
+          <span class="font-bold text-xs tracking-wide">🎀 5大互动动作指南 (严格区分)</span>
+          <button id="close-drawer-btn" class="text-xs px-1.5 py-0.5 rounded hover:bg-gray-200">✕</button>
+        </div>
+
+        <button class="guide-item-btn" data-sim="fog">
+          <div>
+            <div class="font-bold text-pink-700">1. 哈气起雾 & 画画擦除</div>
+            <div class="text-[11px] text-gray-600">张大嘴立刻起雾；任意单指在屏幕画画；张开手掌大面积擦除（大幅横扫清空）</div>
+          </div>
+          <span class="text-base">🌫️</span>
+        </button>
+
+        <div id="fog-stamp-bar" class="hidden mb-2 p-1.5 rounded-lg bg-pink-50 border border-pink-200 flex items-center justify-between gap-1">
+          <span class="text-[10px] text-pink-800 font-semibold">雾气快捷印章:</span>
+          <div class="flex gap-1">
+            <button type="button" class="stamp-btn px-2 py-0.5 bg-white border border-pink-300 rounded text-xs hover:bg-pink-100" data-shape="smile">😊</button>
+            <button type="button" class="stamp-btn px-2 py-0.5 bg-white border border-pink-300 rounded text-xs hover:bg-pink-100" data-shape="star">⭐</button>
+            <button type="button" class="stamp-btn px-2 py-0.5 bg-white border border-pink-300 rounded text-xs hover:bg-pink-100" data-shape="heart">💗</button>
+            <button type="button" class="stamp-btn px-2 py-0.5 bg-white border border-gray-300 rounded text-xs hover:bg-gray-100" data-shape="wipe">👋擦除</button>
+          </div>
+        </div>
+
+        <button class="guide-item-btn" data-sim="bubbles">
+          <div>
+            <div class="font-bold text-sky-700">2. 脸颊触碰泡泡</div>
+            <div class="text-[11px] text-gray-600">非起雾时单指点一下脸颊冒 1 个泡泡：右脸向右上方、左脸向左侧方扩散</div>
+          </div>
+          <span class="text-base">🫧</span>
+        </button>
+
+        <button class="guide-item-btn" data-sim="cupid">
+          <div>
+            <div class="font-bold text-rose-600">3. 丘比特爱心发射</div>
+            <div class="text-[11px] text-gray-600">脸部外侧单手比出 L 型手势（拇指+食指伸出），全屏大爱心出现 1.5s</div>
+          </div>
+          <span class="text-base">💘</span>
+        </button>
+
+        <button class="guide-item-btn" data-sim="wings">
+          <div>
+            <div class="font-bold text-fuchsia-700">4. 圣洁天使羽毛大翅膀</div>
+            <div class="text-[11px] text-gray-600">双手握拳/合拢在脸下方祈祷（唯一双手动作），身后展开写实洁白大翅膀</div>
+          </div>
+          <span class="text-base">🪽</span>
+        </button>
+
+        <button class="guide-item-btn" data-sim="music">
+          <div>
+            <div class="font-bold text-indigo-700">5. 闭眼复古听歌</div>
+            <div class="text-[11px] text-gray-600">闭上双眼，音符环绕身体旋转，两侧浮现粉色藤蔓花朵，叠加 20% 粉色滤镜</div>
+          </div>
+          <span class="text-base">🎶</span>
+        </button>
+
+        <div class="mt-2 pt-1.5 border-t border-gray-200 flex items-center justify-between text-[11px] text-gray-500">
+          <span>提示：起雾后也可用鼠标涂鸦</span>
+          <button id="clear-all-fx-btn" class="text-pink-600 font-semibold hover:underline">重置特效</button>
+        </div>
+      </aside>
+
+      <!-- 底部红色像素风格录制按钮 -->
+      <div class="pixel-rec-dock">
+        <span id="status-text" class="hidden"></span>
+        <button id="record-btn" class="pixel-rec-btn" type="button" title="开始/停止录制视频">
+          <span class="pixel-rec-icon" id="record-icon"></span>
+          <span id="record-label">REC</span>
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- 录制视频预览保存弹窗 -->
+  <div id="snapshot-modal">
+    <div class="photobooth-strip-card">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-bold text-xs tracking-wider text-rose-600">★ Y2K VIDEO RECORDER ★</span>
+        <span id="snapshot-date" class="text-[11px] text-gray-500 font-mono"></span>
+      </div>
+      <video id="recorded-preview-video" controls autoplay loop playsinline class="w-full rounded-lg border border-gray-300 mb-3 bg-black max-h-[60vh]"></video>
+      <div class="flex items-center justify-center gap-3">
+        <a id="download-video-link" download="y2k-photobooth-video.webm" class="px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition cursor-pointer">
+          💾 保存视频
+        </a>
+        <button id="close-snapshot-btn" class="px-4 py-2 rounded-full bg-gray-100 border border-gray-300 text-xs font-semibold hover:bg-gray-200 transition">
+          继续互动
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaPipe Tasks Vision & 核心交互逻辑 -->
+  <script type="module">
+    const _origConsoleError = console.error.bind(console);
+    console.error = (...args) => {
+      const msg = args.map((a) => (typeof a === "string" ? a : String(a))).join(" ");
+      if (msg.includes("TensorFlow Lite XNNPACK delegate") || msg.startsWith("INFO:")) {
+        return;
+      }
+      _origConsoleError(...args);
+    };
+
+    import {
+      FaceLandmarker,
+      HandLandmarker,
+      ImageSegmenter,
+      FilesetResolver
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    // =========================================================================
+    // 1. 首页粉紫色斜枝百合花 ASCII 点阵（参考图3）
+    // =========================================================================
+    const LILY_ASCII = [
+      "                      ,;.                           ",
+      "                     lO0kl.                         ",
+      "                    'd0000k:   .,                   ",
+      "                    .d00000kc.:x0c                  ",
+      "                     'k000000Ok0O,                  ",
+      "                      .o0000000x'                   ",
+      "                       .l0000Oc.                    ",
+      "                        .;x00k;,,'..                ",
+      "                     .,cdO000000000Oxl,.            ",
+      "                   .lk00000OOkxxkO00000Ol.          ",
+      "                  'x0000xl,.      .,lk0000d'        ",
+      "                 .o000x;.   .,;;,.   .;x0000o.      ",
+      "              ..,:k000:   .lO0000Ol.   :00000k:,..  ",
+      "           .:okO000000c  .d00000000d.  c00000000Oko:",
+      "         .lk0000OOkxdd:  .x00000000x.  :ddxkOO00000k",
+      "        'x000xl,.         'x000000x'         .,lx000",
+      "       .o000c.      .,:cc:,.ck00kc.,:cc:,.      .c00",
+      "    .,:lk000;    .:dO000000OxxkkxxO000000Od:.    ;00",
+      "  .cxO000000l   'x0000OOkxddddddddddxkOO0000x'   l00",
+      " 'd0000OOkxxc  .o000xl,.              .,lx000o.  cxx",
+      ".x000xl,.      :000c.      .,:cc:,.      .c000:     ",
+      "l000c.        .o000;    .:dO000000Od:.    ;000o.    ",
+      "k000;          c000l   'x000000000000x'   l000c     ",
+      "l000c.         'k000c .o00000000000000o. c000k'     ",
+      ".x000xl,.       .o000xok00000000000000kox000o.      ",
+      " 'd0000OOkdc,.    'd0000000000000000000000d'        ",
+      "   .:okO00000Odc,. .:x000000000000000000x:.         ",
+      "       .,cdO00000Okdlok0000000000000000ko.          ",
+      "           .,lk0000000000000000000000000k:.         ",
+      "        .,:ldk0000000000000000000000000000Oxl,.     ",
+      "      .cx0000000000000000000000000000000000000Ol.   ",
+      "     'd0000OOkxddk00000000000000000000OOkxxkO000d'  ",
+      "    .o000xl,.    .l000000000000000000l.     .,lx00o.",
+      "    :000c.        'k0000000000000000k'         .c000",
+      "    ;000:          :000000kxxk000000:           :000",
+      "    .o000l.        .o0000d'  'd0000o.         .l000o",
+      "     'd000kl,.      'k000:    :000k'       .,lk000d'",
+      "      .:x0000Odc,.   :000l    l000:    .,cdO0000x:. ",
+      "         .:okO000Okdlok00k,  ,k00koldkO000Oko:.     ",
+      "             .,cdO00000000x  x00000000Odc,.         ",
+      "                 'x0000000l  l0000000x'             ",
+      "                 .o00000kc.  .ck00000o.             ",
+      "                 :0000kc.      .ck0000:             ",
+      "                .o00kc.          .ck00o.            ",
+      "                'k0c.              .c0k'            ",
+      "                .;.                  .;.            "
+    ].join("\n");
+
+    document.getElementById("ascii-left").textContent = LILY_ASCII;
+    document.getElementById("ascii-right").textContent = LILY_ASCII;
+
+    // =========================================================================
+    // 2. Web Audio API 八音盒与点击音效
+    // =========================================================================
+    const soundFX = {
+      ctx: null,
+      enabled: true,
+      musicTimer: null,
+      noteIdx: 0,
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playClick(freq = 600, dur = 0.08) {
+        if (!this.enabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + dur);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      playSparkle() {
+        if (!this.enabled) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.playClick(f, 0.14), i * 55);
+        });
+      },
+      playBubblePop() {
+        if (!this.enabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.09);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      },
+      playShutter() {
+        if (!this.enabled) return;
+        this.playClick(950, 0.05);
+        setTimeout(() => this.playClick(420, 0.09), 50);
+      },
+      startMusicBox() {
+        if (!this.enabled || this.musicTimer) return;
+        const melody = [523.25, 659.25, 783.99, 987.77, 1046.5, 987.77, 783.99, 659.25];
+        this.musicTimer = setInterval(() => {
+          if (!this.enabled) return;
+          const freq = melody[this.noteIdx % melody.length];
+          this.noteIdx++;
+          this.ensureCtx();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        }, 420);
+      },
+      stopMusicBox() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. 页面一直接转场进入手势互动页面
+    // =========================================================================
+    const blackCurtain = document.getElementById("black-curtain");
+    const page1 = document.getElementById("page-1");
+    const page3 = document.getElementById("page-3");
+    const welcomeOverlay = document.getElementById("welcome-prompt-overlay");
+    const welcomeTextBtn = document.getElementById("welcome-text-btn");
+    const page1Subhint = document.getElementById("page1-subhint");
+
+    let welcomeShown = false;
+
+    page1.addEventListener("click", (e) => {
+      if (e.target === welcomeTextBtn) return;
+      if (!welcomeShown) {
+        welcomeShown = true;
+        soundFX.playClick(520, 0.1);
+        welcomeOverlay.classList.add("visible");
+        page1Subhint.textContent = "[ CLICK THE TEXT ABOVE ]";
+      }
+    });
+
+    welcomeTextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundFX.playSparkle();
+      blackCurtain.classList.add("active");
+      setTimeout(() => {
+        page1.style.display = "none";
+        page3.classList.add("active");
+        setTimeout(() => {
+          blackCurtain.classList.remove("active");
+          initInteractiveStage();
+        }, 200);
+      }, 800);
+    });
+
+    // =========================================================================
+    // 4. Mac 菜单栏实时时钟 & 面板开关
+    // =========================================================================
+    function updateMacClock() {
+      const now = new Date();
+      const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const m = months[now.getMonth()];
+      const d = now.getDate();
+      let h = now.getHours();
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      document.getElementById("mac-clock").textContent = `${m} ${d} ${h}:${min} ${ampm}`;
+    }
+    updateMacClock();
+    setInterval(updateMacClock, 15000);
+
+    const guideDrawer = document.getElementById("gesture-guide-drawer");
+    document.getElementById("toggle-drawer-btn").addEventListener("click", () => {
+      guideDrawer.classList.toggle("collapsed");
+      soundFX.playClick(640, 0.06);
+    });
+    document.getElementById("close-drawer-btn").addEventListener("click", () => {
+      guideDrawer.classList.add("collapsed");
+    });
+    document.getElementById("menu-help-btn").addEventListener("click", () => {
+      guideDrawer.classList.remove("collapsed");
+    });
+    document.getElementById("menu-toggle-guide").addEventListener("click", () => {
+      guideDrawer.classList.toggle("collapsed");
+    });
+
+    // =========================================================================
+    // 5. 核心画布、严格互斥状态机 & MediaPipe 识别引擎
+    // =========================================================================
+    const videoEl = document.getElementById("webcam-video");
+    const baseCanvas = document.getElementById("base-canvas");
+    const baseCtx = baseCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+
+    const fogCanvas = document.createElement("canvas");
+    const fogCtx = fogCanvas.getContext("2d");
+
+    const personCanvas = document.createElement("canvas");
+    const personCtx = personCanvas.getContext("2d");
+    const maskCanvas = document.createElement("canvas");
+    const maskCtx = maskCanvas.getContext("2d");
+
+    // 离屏视频录制合成画布与状态
+    const recordCanvas = document.createElement("canvas");
+    const recordCtx = recordCanvas.getContext("2d");
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recStartTime = 0;
+    let recTimerInterval = null;
+    let recordedVideoUrl = null;
+
+    let stageW = window.innerWidth;
+    let stageH = window.innerHeight - 28;
+    let cameraReady = false;
+    let faceLandmarker = null;
+    let handLandmarker = null;
+    let imageSegmenter = null;
+    let lastSegTimestamp = 0;
+
+    const state = {
+      simMode: null,
+      activeEffect: null,
+      // 第一组：哈气起雾（立刻 50% 透明）+ 单指画画 + 张掌大面积擦除
+      fogOpacity: 0,
+      fogWipingOut: false,
+      fogCooldownUntil: 0,
+      lastFingerPos: null,
+      lastPalmPos: null,
+      palmHistoryX: [],
+      palmWipeDistance: 0,
+      waterDroplets: [],
+      // 第二组：脸颊泡泡（右脸向右上方、左脸向左侧方，70% 透明，点一下冒一个）
+      bubbles: [],
+      lastBubbleSpawn: 0,
+      cheekTouchActive: false,
+      // 第三组：丘比特爱心发射（1.5s）
+      cupidActiveUntil: 0,
+      cupidCooldownUntil: 0,
+      cupidHearts: [],
+      cupidTip: { x: 0.68, y: 0.52 },
+      lastCupidSpawn: 0,
+      // 第四组：天使羽毛大翅膀（后背，带防抖保持）
+      wingsAlpha: 0,
+      wingsHoldUntil: 0,
+      shouldersPos: { x: 0.5, y: 0.68 },
+      faceWidth: 0.24,
+      faceHeight: 0.34,
+      headRoll: 0,
+      // 第五组：闭眼复古听歌（20% 粉色滤镜 + 柔光藤蔓与环绕音符）
+      musicAlpha: 0,
+      musicNotes: [],
+      lastNoteSpawn: 0,
+      closedEyeStreak: 0,
+      // 面部关键点缓存
+      faceDetected: false,
+      faceCenter: { x: 0.5, y: 0.48 },
+      leftCheek: { x: 0.4, y: 0.52 },
+      rightCheek: { x: 0.6, y: 0.52 }
+    };
+
+    function initWaterDroplets() {
+      state.waterDroplets = [];
+      for (let i = 0; i < 240; i++) {
+        const isLarge = Math.random() < 0.22;
+        state.waterDroplets.push({
+          x: Math.random() * stageW,
+          y: Math.random() * stageH,
+          r: isLarge ? 3.2 + Math.random() * 4.2 : 1.1 + Math.random() * 2.2,
+          streak: isLarge && Math.random() < 0.45 ? 12 + Math.random() * 26 : 0
+        });
+      }
+    }
+
+    function resizeCanvases() {
+      stageW = window.innerWidth;
+      stageH = window.innerHeight - 28;
+      [baseCanvas, fxCanvas, fogCanvas, personCanvas, recordCanvas].forEach((c) => {
+        c.width = stageW;
+        c.height = stageH;
+      });
+      initWaterDroplets();
+    }
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+
+    // 全局严格互斥切换器：同一时间画面中只允许存在唯一一种特效
+    function activateExclusiveEffect(effectName) {
+      if (state.activeEffect === effectName) return;
+      state.activeEffect = effectName;
+
+      if (effectName !== "fog") {
+        state.fogOpacity = 0;
+        state.fogWipingOut = false;
+        state.lastFingerPos = null;
+        state.lastPalmPos = null;
+        state.palmHistoryX = [];
+        state.palmWipeDistance = 0;
+        fogCtx.clearRect(0, 0, stageW, stageH);
+      }
+      if (effectName !== "bubbles") {
+        state.bubbles = [];
+        state.cheekTouchActive = false;
+      }
+      if (effectName !== "cupid") {
+        state.cupidActiveUntil = 0;
+        state.cupidHearts = [];
+        document.getElementById("cupid-frame-overlay").classList.remove("active");
+      }
+      if (effectName !== "wings") {
+        state.wingsAlpha = 0;
+        state.wingsHoldUntil = 0;
+      }
+      if (effectName !== "music") {
+        state.musicAlpha = 0;
+        state.musicNotes = [];
+        document.getElementById("pink-music-filter").classList.remove("active");
+        soundFX.stopMusicBox();
+      }
+    }
+
+    // 第一组：立刻生成 50% 透明度雨后水珠玻璃雾气
+    function triggerFogBreath(nx = 0.5, ny = 0.6) {
+      activateExclusiveEffect("fog");
+      if (state.fogOpacity < 0.05) {
+        state.fogOpacity = 0.5;
+        state.fogWipingOut = false;
+        state.lastFingerPos = null;
+        state.lastPalmPos = null;
+        state.palmHistoryX = [];
+        state.palmWipeDistance = 0;
+
+        fogCtx.clearRect(0, 0, stageW, stageH);
+        const cx = nx * stageW;
+        const cy = ny * stageH;
+        const maxR = Math.hypot(stageW, stageH);
+
+        // 车窗哈气浓雾基底
+        const fogGrad = fogCtx.createRadialGradient(cx, cy, 12, cx, cy, maxR * 0.78);
+        fogGrad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+        fogGrad.addColorStop(0.45, "rgba(244, 247, 252, 0.92)");
+        fogGrad.addColorStop(1, "rgba(228, 236, 246, 0.82)");
+        fogCtx.fillStyle = fogGrad;
+        fogCtx.fillRect(0, 0, stageW, stageH);
+
+        // 雨后玻璃晶莹小水珠与下滑水痕
+        for (const d of state.waterDroplets) {
+          fogCtx.save();
+          if (d.streak > 0) {
+            const stGrad = fogCtx.createLinearGradient(d.x, d.y, d.x, d.y + d.streak);
+            stGrad.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+            stGrad.addColorStop(1, "rgba(180, 196, 215, 0.15)");
+            fogCtx.strokeStyle = stGrad;
+            fogCtx.lineWidth = d.r * 0.65;
+            fogCtx.lineCap = "round";
+            fogCtx.beginPath();
+            fogCtx.moveTo(d.x, d.y);
+            fogCtx.lineTo(d.x, d.y + d.streak);
+            fogCtx.stroke();
+          }
+
+          fogCtx.fillStyle = "rgba(95, 110, 130, 0.32)";
+          fogCtx.beginPath();
+          fogCtx.arc(d.x + d.r * 0.18, d.y + d.r * 0.25, d.r, 0, Math.PI * 2);
+          fogCtx.fill();
+
+          const dg = fogCtx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, 0.1, d.x, d.y, d.r);
+          dg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+          dg.addColorStop(0.55, "rgba(220, 232, 245, 0.65)");
+          dg.addColorStop(1, "rgba(130, 148, 172, 0.5)");
+          fogCtx.fillStyle = dg;
+          fogCtx.beginPath();
+          fogCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          fogCtx.fill();
+
+          fogCtx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          fogCtx.beginPath();
+          fogCtx.arc(d.x - d.r * 0.32, d.y - d.r * 0.32, Math.max(0.6, d.r * 0.26), 0, Math.PI * 2);
+          fogCtx.fill();
+          fogCtx.restore();
+        }
+        document.getElementById("status-text").textContent = "🌫️ 已起雾 · 单个手指可画画，张开手掌大面积擦除";
+      }
+    }
+
+    function eraseFogAt(x, y, radius = 16) {
+      fogCtx.save();
+      fogCtx.globalCompositeOperation = "destination-out";
+      const g = fogCtx.createRadialGradient(x, y, radius * 0.25, x, y, radius);
+      g.addColorStop(0, "rgba(0, 0, 0, 1)");
+      g.addColorStop(0.72, "rgba(0, 0, 0, 0.88)");
+      g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      fogCtx.fillStyle = g;
+      fogCtx.beginPath();
+      fogCtx.arc(x, y, radius, 0, Math.PI * 2);
+      fogCtx.fill();
+      fogCtx.restore();
+    }
+
+    function eraseFogStroke(x1, y1, x2, y2, radius = 16) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.ceil(dist / Math.max(4, radius * 0.28)));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        eraseFogAt(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, radius);
+      }
+    }
+
+    // 第二组：脸颊泡泡（点一下冒出一个；右脸向右上方扩散，左脸向左侧方扩散，70% 透明，避免堆叠）
+    function spawnBubbles(nx, ny, count = 1, side = "auto") {
+      const now = performance.now();
+      if (now - state.lastBubbleSpawn < 120) return;
+      state.lastBubbleSpawn = now;
+      soundFX.playBubblePop();
+
+      const resolvedSide = side === "auto" ? (nx >= state.faceCenter.x ? "right" : "left") : side;
+
+      for (let i = 0; i < count; i++) {
+        let angle;
+        if (resolvedSide === "right") {
+          angle = -Math.PI * 0.28 + (Math.random() - 0.5) * 0.32;
+        } else {
+          angle = Math.PI + (Math.random() - 0.5) * 0.34;
+        }
+        const speed = 4.0 + Math.random() * 1.6;
+        state.bubbles.push({
+          x: nx * stageW,
+          y: ny * stageH,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 14 + Math.random() * 10,
+          wobble: Math.random() * Math.PI * 2,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.005
+        });
+      }
+    }
+
+    // 第三组：丘比特小爱心粒子（向上方扇形扩散）
+    function spawnCupidSmallHearts(nx, ny, count = 2) {
+      const now = performance.now();
+      if (now - state.lastCupidSpawn < 70) return;
+      state.lastCupidSpawn = now;
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.35;
+        const speed = 3.0 + Math.random() * 2.8;
+        state.cupidHearts.push({
+          x: nx * stageW + (Math.random() - 0.5) * 18,
+          y: ny * stageH + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 15 + Math.random() * 15,
+          rot: (Math.random() - 0.5) * 0.55,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.007
+        });
+      }
+    }
+
+    function triggerCupidEffect(tipPos = { x: 0.68, y: 0.52 }) {
+      activateExclusiveEffect("cupid");
+      const now = performance.now();
+      state.cupidTip = tipPos;
+      state.cupidActiveUntil = now + 1500;
+      state.cupidCooldownUntil = now + 1700;
+      document.getElementById("cupid-frame-overlay").classList.add("active");
+      soundFX.playSparkle();
+      spawnCupidSmallHearts(tipPos.x, tipPos.y, 6);
+      document.getElementById("status-text").textContent = "💘 丘比特爱心发射！(1.5s)";
+    }
+
+    // 第四组：超写实蓬松洁白天使羽毛大翅膀（在人物后背）
+    function drawRealisticAngelWings(ctx, cx, cy, scaleW, t) {
+      const span = Math.max(stageW * 0.52, scaleW * 3.85);
+      const height = Math.max(stageH * 0.56, scaleW * 2.85);
+      const flapAngle = Math.sin(t * 0.003) * 0.022;
+      const flapY = Math.sin(t * 0.003) * 3.5;
+
+      function drawRealisticFeather(x0, y0, angle, length, width, curve, shadowDepth = 0.25) {
+        ctx.save();
+        ctx.translate(x0, y0);
+        ctx.rotate(angle);
+
+        const cpX = length * 0.52;
+        const cpY = curve * length * 0.1;
+        const tipX = length;
+        const tipY = curve * length * 0.04;
+
+        ctx.shadowColor = `rgba(115, 120, 132, ${shadowDepth})`;
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 3;
+
+        const fGrad = ctx.createLinearGradient(0, -width * 0.55, length, width * 0.55);
+        fGrad.addColorStop(0, "#d8dbe2");
+        fGrad.addColorStop(0.22, "#f3f4f7");
+        fGrad.addColorStop(0.62, "#ffffff");
+        fGrad.addColorStop(0.88, "#eceef3");
+        fGrad.addColorStop(1, "#cfd3dc");
+
+        ctx.beginPath();
+        ctx.moveTo(0, -width * 0.25);
+        ctx.quadraticCurveTo(cpX, cpY - width * 0.58, tipX, tipY);
+        ctx.quadraticCurveTo(cpX, cpY + width * 0.58, 0, width * 0.27);
+        ctx.closePath();
+
+        ctx.fillStyle = fGrad;
+        ctx.fill();
+
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
+        ctx.lineWidth = 0.65;
+        ctx.strokeStyle = "rgba(176, 182, 194, 0.45)";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(cpX, cpY, tipX * 0.93, tipY);
+        ctx.lineWidth = Math.max(0.7, width * 0.048);
+        ctx.strokeStyle = "rgba(198, 203, 214, 0.72)";
+        ctx.stroke();
+
+        const barbSteps = Math.max(5, Math.floor(length / 14));
+        ctx.lineWidth = 0.48;
+        ctx.strokeStyle = "rgba(182, 188, 202, 0.34)";
+        for (let b = 2; b < barbSteps; b++) {
+          const frac = b / barbSteps;
+          const bx = frac * length * 0.88;
+          const by = cpY * Math.sin(frac * Math.PI);
+          const halfW = width * 0.44 * Math.sin(frac * Math.PI);
+          if (halfW > 2) {
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + halfW * 0.62, by - halfW * 0.85);
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + halfW * 0.62, by + halfW * 0.85);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSoftCovertPlume(x0, y0, angle, length, width) {
+        ctx.save();
+        ctx.translate(x0, y0);
+        ctx.rotate(angle);
+
+        ctx.shadowColor = "rgba(120, 125, 138, 0.22)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+
+        const cGrad = ctx.createLinearGradient(0, 0, length, 0);
+        cGrad.addColorStop(0, "#e2e5ec");
+        cGrad.addColorStop(0.45, "#f9fafc");
+        cGrad.addColorStop(0.85, "#ffffff");
+        cGrad.addColorStop(1, "#dfe2ea");
+
+        ctx.beginPath();
+        ctx.moveTo(0, -width * 0.42);
+        ctx.bezierCurveTo(length * 0.6, -width * 0.56, length, -width * 0.32, length, 0);
+        ctx.bezierCurveTo(length, width * 0.32, length * 0.6, width * 0.56, 0, width * 0.42);
+        ctx.closePath();
+
+        ctx.fillStyle = cGrad;
+        ctx.fill();
+
+        ctx.shadowColor = "transparent";
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = "rgba(180, 185, 198, 0.48)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy - height * 0.05 + flapY);
+
+      [-1, 1].forEach((dir) => {
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.rotate(flapAngle);
+
+        const w = span * 0.96;
+        const h = height * 0.96;
+
+        const outerSpecs = [
+          { bx: 0.34, by: -0.25, ang: -0.29, len: 0.66, wid: 0.068, cur: -0.14 },
+          { bx: 0.35, by: -0.21, ang: -0.21, len: 0.65, wid: 0.068, cur: -0.10 },
+          { bx: 0.35, by: -0.17, ang: -0.12, len: 0.64, wid: 0.068, cur: -0.06 },
+          { bx: 0.34, by: -0.13, ang: -0.02, len: 0.60, wid: 0.068, cur: -0.02 },
+          { bx: 0.33, by: -0.09, ang:  0.09, len: 0.56, wid: 0.068, cur:  0.02 },
+          { bx: 0.31, by: -0.05, ang:  0.22, len: 0.53, wid: 0.070, cur:  0.06 },
+          { bx: 0.29, by: -0.01, ang:  0.37, len: 0.50, wid: 0.072, cur:  0.10 },
+          { bx: 0.27, by:  0.03, ang:  0.54, len: 0.48, wid: 0.072, cur:  0.14 },
+          { bx: 0.25, by:  0.07, ang:  0.72, len: 0.47, wid: 0.074, cur:  0.16 },
+          { bx: 0.23, by:  0.11, ang:  0.91, len: 0.46, wid: 0.074, cur:  0.18 },
+          { bx: 0.20, by:  0.14, ang:  1.10, len: 0.46, wid: 0.072, cur:  0.18 },
+          { bx: 0.17, by:  0.16, ang:  1.28, len: 0.47, wid: 0.070, cur:  0.15 },
+          { bx: 0.14, by:  0.17, ang:  1.46, len: 0.48, wid: 0.068, cur:  0.10 },
+          { bx: 0.11, by:  0.16, ang:  1.64, len: 0.46, wid: 0.064, cur:  0.04 },
+          { bx: 0.08, by:  0.14, ang:  1.82, len: 0.40, wid: 0.060, cur: -0.04 }
+        ];
+        for (const s of outerSpecs) {
+          drawRealisticFeather(w * s.bx, h * s.by, s.ang, w * s.len, w * s.wid, s.cur, 0.3);
+        }
+
+        const midCount = 15;
+        for (let i = 0; i < midCount; i++) {
+          const p = i / (midCount - 1);
+          const bx = w * (0.28 - p * 0.18);
+          const by = h * (-0.21 + Math.sin(p * Math.PI) * 0.14 + p * 0.29);
+          const ang = -0.25 + p * 1.98;
+          const len = w * (0.42 - Math.abs(p - 0.45) * 0.1);
+          drawRealisticFeather(bx, by, ang, len, w * 0.066, 0.05, 0.24);
+        }
+
+        const upperMidCount = 14;
+        for (let i = 0; i < upperMidCount; i++) {
+          const p = i / (upperMidCount - 1);
+          const bx = w * (0.22 - p * 0.14);
+          const by = h * (-0.17 + p * 0.26);
+          const ang = -0.22 + p * 1.92;
+          const len = w * (0.27 - p * 0.04);
+          drawSoftCovertPlume(bx, by, ang, len, w * 0.062);
+        }
+
+        for (let row = 0; row < 3; row++) {
+          const cnt = 12 - row * 2;
+          for (let i = 0; i < cnt; i++) {
+            const p = i / Math.max(1, cnt - 1);
+            const bx = w * (0.16 - row * 0.025 - p * 0.09);
+            const by = h * (-0.13 + row * 0.018 + p * 0.21);
+            const ang = -0.18 + p * 1.85;
+            const len = w * (0.17 - row * 0.028);
+            const wid = w * (0.056 - row * 0.005);
+            drawSoftCovertPlume(bx, by, ang, len, wid);
+          }
+        }
+
+        ctx.save();
+        const ridgeGrad = ctx.createLinearGradient(w * 0.05, -h * 0.02, w * 0.45, -h * 0.26);
+        ridgeGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        ridgeGrad.addColorStop(0.55, "rgba(250, 251, 254, 0.85)");
+        ridgeGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.strokeStyle = ridgeGrad;
+        ctx.lineWidth = w * 0.042;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.06, h * 0.02);
+        ctx.quadraticCurveTo(w * 0.14, -h * 0.20, w * 0.46, -h * 0.26);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // 第五组：两侧柔光粉色藤蔓花朵、五线谱暗纹与环绕身体音符（已取消耳机，避开人脸）
+    function drawMusicVinesAndNotes(ctx, faceW, t) {
+      ctx.save();
+
+      const faceLeftEdge = (state.faceCenter.x - faceW * 0.72) * stageW;
+      const faceRightEdge = (state.faceCenter.x + faceW * 0.72) * stageW;
+      const sideW = Math.max(60, Math.min(240, faceLeftEdge, stageW - faceRightEdge));
+
+      [-1, 1].forEach((side) => {
+        ctx.save();
+        if (side === 1) {
+          ctx.translate(stageW, 0);
+          ctx.scale(-1, 1);
+        }
+
+        const sideGrad = ctx.createLinearGradient(0, 0, sideW, 0);
+        sideGrad.addColorStop(0, "rgba(255, 182, 213, 0.36)");
+        sideGrad.addColorStop(1, "rgba(255, 182, 213, 0)");
+        ctx.fillStyle = sideGrad;
+        ctx.fillRect(0, 0, sideW, stageH);
+
+        ctx.strokeStyle = "rgba(255, 240, 248, 0.24)";
+        ctx.lineWidth = 1;
+        for (let st = 0; st < 4; st++) {
+          const baseY = stageH * (0.14 + st * 0.22);
+          for (let line = 0; line < 5; line++) {
+            ctx.beginPath();
+            ctx.moveTo(8, baseY + line * 6);
+            ctx.lineTo(sideW * 0.85, baseY + line * 6);
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = "rgba(255, 250, 254, 0.68)";
+        ctx.shadowColor = "rgba(255, 175, 212, 0.95)";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3.2;
+
+        ctx.beginPath();
+        ctx.moveTo(sideW * 0.18, stageH);
+        ctx.bezierCurveTo(sideW * 0.65, stageH * 0.72, sideW * 0.08, stageH * 0.45, sideW * 0.55, stageH * 0.2);
+        ctx.bezierCurveTo(sideW * 0.78, stageH * 0.08, sideW * 0.35, stageH * 0.02, sideW * 0.42, 0);
+        ctx.stroke();
+
+        const blooms = [
+          { x: sideW * 0.45, y: stageH * 0.75, r: 15 },
+          { x: sideW * 0.24, y: stageH * 0.5, r: 18 },
+          { x: sideW * 0.52, y: stageH * 0.22, r: 16 }
+        ];
+        ctx.fillStyle = "rgba(255, 255, 255, 0.74)";
+        for (const bl of blooms) {
+          for (let p = 0; p < 4; p++) {
+            const ang = (p * Math.PI) / 2 + Math.sin(t * 0.002) * 0.15;
+            ctx.beginPath();
+            ctx.arc(bl.x + Math.cos(ang) * bl.r * 0.55, bl.y + Math.sin(ang) * bl.r * 0.55, bl.r * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+
+      if (t - state.lastNoteSpawn > 360) {
+        state.lastNoteSpawn = t;
+        const fromLeft = Math.random() < 0.5;
+        state.musicNotes.push({
+          x: fromLeft
+            ? Math.max(18, sideW * (0.15 + Math.random() * 0.65))
+            : stageW - Math.max(18, sideW * (0.15 + Math.random() * 0.65)),
+          y: stageH * (0.35 + Math.random() * 0.45),
+          vy: -0.8 - Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          glyph: Math.random() < 0.5 ? "♪" : "♫",
+          life: 1
+        });
+      }
+
+      for (let i = state.musicNotes.length - 1; i >= 0; i--) {
+        const n = state.musicNotes[i];
+        n.y += n.vy;
+        n.x += Math.sin(t * 0.004 + n.phase) * 0.55;
+        n.life -= 0.007;
+        if (n.life <= 0) {
+          state.musicNotes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.sin(n.life * Math.PI) * 0.85;
+        ctx.font = "bold 24px Georgia, serif";
+        ctx.fillStyle = "#fff5fa";
+        ctx.shadowColor = "#ff7eb9";
+        ctx.shadowBlur = 12;
+        ctx.fillText(n.glyph, n.x, n.y);
+        ctx.restore();
+      }
+
+      // 环绕人物身体四周旋转的立体音符轨道（双层倾斜椭圆环绕）
+      const bodyCx = state.shouldersPos.x * stageW;
+      const bodyCy = Math.min(stageH * 0.82, state.shouldersPos.y * stageH + stageH * 0.05);
+      const baseRx = Math.max(stageW * 0.20, faceW * stageW * 1.45);
+      const baseRy = Math.max(stageH * 0.14, faceW * stageW * 0.72);
+      const glyphs = ["♪", "♫", "♬", "♩", "♪", "♫", "♬"];
+
+      const orbitRings = [
+        { count: 7, rx: baseRx, ry: baseRy, speed: 0.0011, tilt: -0.18, yOff: 0 },
+        { count: 6, rx: baseRx * 1.24, ry: baseRy * 1.15, speed: -0.00085, tilt: 0.22, yOff: stageH * 0.04 }
+      ];
+
+      orbitRings.forEach((ring, rIdx) => {
+        for (let i = 0; i < ring.count; i++) {
+          const theta = (i / ring.count) * Math.PI * 2 + t * ring.speed + rIdx * 1.2;
+          const ox = Math.cos(theta) * ring.rx;
+          const oy = Math.sin(theta) * ring.ry;
+
+          const rotX = ox * Math.cos(ring.tilt) - oy * Math.sin(ring.tilt);
+          const rotY = ox * Math.sin(ring.tilt) + oy * Math.cos(ring.tilt);
+
+          const px = bodyCx + rotX;
+          const py = bodyCy + ring.yOff + rotY + Math.sin(t * 0.003 + i * 1.7) * 7;
+
+          const depth = (Math.sin(theta) + 1) * 0.5;
+          const fontSize = Math.round(18 + depth * 14);
+          const alpha = 0.35 + depth * 0.62;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `bold ${fontSize}px Georgia, serif`;
+          ctx.fillStyle = depth > 0.5 ? "#fff7fc" : "#ffd6ec";
+          ctx.shadowColor = depth > 0.5 ? "#ff6bb5" : "#ffa8d8";
+          ctx.shadowBlur = 10 + depth * 8;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(glyphs[(i + rIdx * 3) % glyphs.length], px, py);
+          ctx.restore();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function drawSmallHeart(ctx, x, y, size, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = "#ff4da6";
+      ctx.shadowColor = "#ffb3d9";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.6);
+      ctx.bezierCurveTo(-s * 1.2, -s * 0.4, -s * 0.6, -s * 1.2, 0, -s * 0.4);
+      ctx.bezierCurveTo(s * 0.6, -s * 1.2, s * 1.2, -s * 0.4, 0, s * 0.6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 面部零遮挡保护遮罩（挖空五官核心区域，仅作用于 cupid / music 前景特效）
+    function punchFaceProtectionHole(ctx) {
+      if (!state.faceDetected) return;
+      const cx = state.faceCenter.x * stageW;
+      const cy = state.faceCenter.y * stageH;
+      const rx = Math.max(42, state.faceWidth * stageW * 0.62);
+      const ry = Math.max(54, state.faceHeight * stageH * 0.62);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.translate(cx, cy);
+      ctx.rotate(state.headRoll);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, rx * 0.55, 0, 0, rx);
+      grad.addColorStop(0, "rgba(0, 0, 0, 1)");
+      grad.addColorStop(0.75, "rgba(0, 0, 0, 0.85)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. 精准手势与面部表情识别（五组动作特征正交分离，严格互斥）
+    // =========================================================================
+    let lastVideoTime = -1;
+
+    function getBlendshapeScore(blendshapes, name) {
+      if (!blendshapes || !blendshapes.length) return -1;
+      const item = blendshapes[0].categories.find((c) => c.categoryName === name);
+      return item ? item.score : -1;
+    }
+
+    function isPointInFace(nx, ny) {
+      if (!state.faceDetected) return false;
+      const rx = Math.max(0.085, state.faceWidth * 0.58);
+      const ry = Math.max(0.105, state.faceHeight * 0.58);
+      return Math.pow((nx - state.faceCenter.x) / rx, 2) + Math.pow((ny - state.faceCenter.y) / ry, 2) <= 1.0;
+    }
+
+    function processVisionFrame(now) {
+      if (!cameraReady || !faceLandmarker || !handLandmarker || videoEl.readyState < 2) return;
+      if (videoEl.currentTime === lastVideoTime) return;
+      lastVideoTime = videoEl.currentTime;
+
+      const faceRes = faceLandmarker.detectForVideo(videoEl, now);
+      const handRes = handLandmarker.detectForVideo(videoEl, now);
+
+      let mouthOpen = false;
+      let mouthCenter = { x: 0.5, y: 0.58 };
+      let eyesClosed = false;
+
+      if (faceRes.faceLandmarks && faceRes.faceLandmarks.length > 0) {
+        state.faceDetected = true;
+        const lm = faceRes.faceLandmarks[0];
+        const mx = (i) => 1 - lm[i].x;
+        const my = (i) => lm[i].y;
+
+        const faceTop = my(10);
+        const faceBottom = my(152);
+        const faceH = Math.max(0.06, faceBottom - faceTop);
+
+        const leftTempleX = mx(234);
+        const leftTempleY = my(234);
+        const rightTempleX = mx(454);
+        const rightTempleY = my(454);
+
+        state.faceWidth = Math.max(0.11, Math.hypot(rightTempleX - leftTempleX, rightTempleY - leftTempleY));
+        state.faceHeight = faceH;
+        state.headRoll = Math.atan2(rightTempleY - leftTempleY, rightTempleX - leftTempleX);
+
+        state.faceCenter = { x: mx(1), y: (faceTop + faceBottom) * 0.5 };
+        state.shouldersPos = { x: mx(152), y: Math.min(0.95, faceBottom + faceH * 0.52) };
+        state.leftCheek = { x: mx(205), y: my(205) };
+        state.rightCheek = { x: mx(425), y: my(425) };
+
+        mouthCenter = { x: (mx(13) + mx(14)) * 0.5, y: (my(13) + my(14)) * 0.5 };
+
+        const jawOpenScore = getBlendshapeScore(faceRes.faceBlendshapes, "jawOpen");
+        const blinkL = getBlendshapeScore(faceRes.faceBlendshapes, "eyeBlinkLeft");
+        const blinkR = getBlendshapeScore(faceRes.faceBlendshapes, "eyeBlinkRight");
+
+        if (jawOpenScore >= 0) {
+          mouthOpen = jawOpenScore > 0.36;
+        } else {
+          const mouthGap = Math.hypot(mx(13) - mx(14), my(13) - my(14));
+          mouthOpen = mouthGap / faceH > 0.085;
+        }
+
+        if (blinkL >= 0 && blinkR >= 0) {
+          eyesClosed = blinkL > 0.50 && blinkR > 0.50;
+        } else {
+          const leftEyeGap = Math.hypot(mx(159) - mx(145), my(159) - my(145));
+          const leftEyeW = Math.max(0.01, Math.hypot(mx(33) - mx(133), my(33) - my(133)));
+          const rightEyeGap = Math.hypot(mx(386) - mx(374), my(386) - my(374));
+          const rightEyeW = Math.max(0.01, Math.hypot(mx(362) - mx(263), my(362) - my(263)));
+          eyesClosed = (leftEyeGap / leftEyeW + rightEyeGap / rightEyeW) * 0.5 < 0.20;
+        }
+      } else {
+        state.faceDetected = false;
+      }
+
+      // 解析每只手的独立正交姿态特征
+      const hands = [];
+      if (handRes.landmarks && handRes.landmarks.length > 0) {
+        for (let hIdx = 0; hIdx < handRes.landmarks.length; hIdx++) {
+          const hlm = handRes.landmarks[hIdx];
+          const hx = (i) => 1 - hlm[i].x;
+          const hy = (i) => hlm[i].y;
+
+          const wrist = { x: hx(0), y: hy(0) };
+          const palmSize = Math.max(0.04, Math.hypot(hx(9) - wrist.x, hy(9) - wrist.y));
+          const palmCenter = {
+            x: (hx(0) + hx(5) + hx(9) + hx(13) + hx(17)) / 5,
+            y: (hy(0) + hy(5) + hy(9) + hy(13) + hy(17)) / 5
+          };
+
+          const isFingerOpen = (tipIdx, pipIdx) => {
+            const dTip = Math.hypot(hx(tipIdx) - wrist.x, hy(tipIdx) - wrist.y);
+            const dPip = Math.hypot(hx(pipIdx) - wrist.x, hy(pipIdx) - wrist.y);
+            return dTip > dPip * 1.08;
+          };
+
+          const indexExtended = isFingerOpen(8, 6);
+          const middleExtended = isFingerOpen(12, 10);
+          const ringExtended = isFingerOpen(16, 14);
+          const pinkyExtended = isFingerOpen(20, 18);
+
+          // 相对掌长归一化的拇指张开判定（确保远近距离稳定一致）
+          const thumbTipDistWrist = Math.hypot(hx(4) - wrist.x, hy(4) - wrist.y);
+          const thumbIpDistWrist = Math.hypot(hx(3) - wrist.x, hy(3) - wrist.y);
+          const thumbSpreadIndexBase = Math.hypot(hx(4) - hx(5), hy(4) - hy(5)) / palmSize;
+          const thumbIndexTipGap = Math.hypot(hx(4) - hx(8), hy(4) - hy(8)) / palmSize;
+          const thumbOpenWide = thumbTipDistWrist > thumbIpDistWrist * 1.12 && thumbSpreadIndexBase > 0.55 && thumbIndexTipGap > 0.72;
+
+          const extendedNonThumb = [];
+          if (indexExtended) extendedNonThumb.push(8);
+          if (middleExtended) extendedNonThumb.push(12);
+          if (ringExtended) extendedNonThumb.push(16);
+          if (pinkyExtended) extendedNonThumb.push(20);
+
+          // 1. 张开手掌：至少 4 根非拇指全部伸直（用于大面积擦除雾气）
+          const isOpenPalm = extendedNonThumb.length === 4;
+
+          // 2. L 型手枪手势：拇指大幅张开 + 仅食指伸直，其余三指弯曲（用于丘比特爱心）
+          const isCupidGun = thumbOpenWide && indexExtended && !middleExtended && !ringExtended && !pinkyExtended;
+
+          // 3. 纯单指手势：仅伸出 1 根非拇指，且不是 L 型手枪、不是张开手掌（用于雾气画画 & 点脸泡泡）
+          const isSingleFinger = !isOpenPalm && !isCupidGun && extendedNonThumb.length === 1;
+          const singleFingerId = isSingleFinger ? extendedNonThumb[0] : null;
+
+          // 4. 握拳/合拢姿态（用于双手祈祷翅膀）
+          const isClosedOrPray = extendedNonThumb.length <= 2;
+
+          hands.push({
+            hx,
+            hy,
+            palmCenter,
+            isOpenPalm,
+            isCupidGun,
+            isSingleFinger,
+            singleFingerId,
+            isClosedOrPray,
+            indexTip: { x: hx(8), y: hy(8) },
+            thumbTip: { x: hx(4), y: hy(4) }
+          });
+        }
+      }
+
+      if (state.simMode) return;
+
+      // =======================================================================
+      // 五组互动严格分级互斥判定（特征完全正交，绝不混淆）
+      // =======================================================================
+
+      // 【第四组 · 唯一双手动作】双手在脸下方靠拢祈祷 -> 后背展开写实天使羽毛大翅膀
+      let prayingDetected = false;
+      if (hands.length === 2) {
+        const palmDist = Math.hypot(
+          hands[0].palmCenter.x - hands[1].palmCenter.x,
+          hands[0].palmCenter.y - hands[1].palmCenter.y
+        );
+        const avgY = (hands[0].palmCenter.y + hands[1].palmCenter.y) * 0.5;
+        const notBothOpenPalms = !(hands[0].isOpenPalm && hands[1].isOpenPalm);
+        if (palmDist < 0.36 && avgY > state.faceCenter.y - 0.12 && notBothOpenPalms) {
+          prayingDetected = true;
+        }
+      }
+
+      if (prayingDetected) {
+        state.wingsHoldUntil = now + 500;
+        activateExclusiveEffect("wings");
+        document.getElementById("status-text").textContent = "🪽 双手祈祷 · 天使羽毛大翅膀已在后背展开";
+        return;
+      } else if (state.activeEffect === "wings") {
+        if (now < state.wingsHoldUntil) return;
+        activateExclusiveEffect(null);
+        document.getElementById("status-text").textContent = "准备就绪 · 请做动作";
+      }
+
+      // 【第五组 · 纯眼部动作】闭上双眼（且未张大嘴） -> 闭眼复古听歌
+      if (eyesClosed && !mouthOpen) {
+        state.closedEyeStreak = Math.min(5, state.closedEyeStreak + 1);
+        if (state.closedEyeStreak >= 2) {
+          if (state.activeEffect !== "music") {
+            activateExclusiveEffect("music");
+            soundFX.startMusicBox();
+          }
+          document.getElementById("status-text").textContent = "🎶 闭眼复古听歌中 · 音符环绕身体";
+          return;
+        }
+      } else {
+        state.closedEyeStreak = Math.max(0, state.closedEyeStreak - 1);
+        if (state.activeEffect === "music" && state.closedEyeStreak === 0) {
+          activateExclusiveEffect(null);
+          document.getElementById("status-text").textContent = "准备就绪 · 请做动作";
+        }
+      }
+
+      // 【第一组 · 持续雾气态】起雾期间：任意张开手掌大面积擦除，任意单个手指全屏画画
+      if (state.activeEffect === "fog" && state.fogOpacity > 0.02) {
+        const openPalmHand = hands.find((h) => h.isOpenPalm);
+        const drawingHand = hands.find((h) => h.isSingleFinger && h.singleFingerId !== null);
+
+        if (openPalmHand) {
+          // 张开手掌：大面积连续擦除（半径 115px）
+          const curPalm = { x: openPalmHand.palmCenter.x * stageW, y: openPalmHand.palmCenter.y * stageH };
+          if (state.lastPalmPos) {
+            const stepDist = Math.hypot(curPalm.x - state.lastPalmPos.x, curPalm.y - state.lastPalmPos.y);
+            eraseFogStroke(state.lastPalmPos.x, state.lastPalmPos.y, curPalm.x, curPalm.y, 115);
+            state.palmWipeDistance += stepDist;
+          } else {
+            eraseFogAt(curPalm.x, curPalm.y, 115);
+          }
+          state.lastPalmPos = curPalm;
+          state.lastFingerPos = null;
+
+          // 记录快速横扫轨迹，大幅横扫或大面积擦拭后自动彻底清空雾气
+          state.palmHistoryX.push({ x: openPalmHand.palmCenter.x, t: now });
+          state.palmHistoryX = state.palmHistoryX.filter((p) => now - p.t < 900);
+          let fastSweep = false;
+          if (state.palmHistoryX.length >= 2) {
+            const dx = Math.abs(state.palmHistoryX[0].x - state.palmHistoryX[state.palmHistoryX.length - 1].x);
+            if (dx > 0.36) fastSweep = true;
+          }
+          if (fastSweep || state.palmWipeDistance > stageW * 1.65) {
+            state.fogWipingOut = true;
+            state.fogCooldownUntil = now + 900;
+            document.getElementById("status-text").textContent = "👋 雾气已大面积擦除消散";
+          } else {
+            document.getElementById("status-text").textContent = "👋 张开手掌大面积擦除中 · 大幅横扫可彻底清空";
+          }
+          return;
+        } else if (drawingHand) {
+          // 单个手指：全屏流畅画画（半径 16px）
+          const curPx = {
+            x: drawingHand.hx(drawingHand.singleFingerId) * stageW,
+            y: drawingHand.hy(drawingHand.singleFingerId) * stageH
+          };
+          if (state.lastFingerPos) {
+            eraseFogStroke(state.lastFingerPos.x, state.lastFingerPos.y, curPx.x, curPx.y, 16);
+          } else {
+            eraseFogAt(curPx.x, curPx.y, 16);
+          }
+          state.lastFingerPos = curPx;
+          state.lastPalmPos = null;
+          state.palmHistoryX = [];
+          document.getElementById("status-text").textContent = "✏️ 单指在雾气上画画中 · 张开手掌可大面积擦除";
+          return;
+        } else {
+          state.lastFingerPos = null;
+          state.lastPalmPos = null;
+          state.palmHistoryX = [];
+          // 雾气期间屏蔽泡泡和丘比特，确保起雾画画不被打断
+          return;
+        }
+      } else {
+        state.lastFingerPos = null;
+        state.lastPalmPos = null;
+        state.palmHistoryX = [];
+      }
+
+      // 【第三组 · 脸外单手 L 型】单手在脸部外侧比出 L 型手枪 -> 丘比特爱心发射 (1.5s)
+      if (hands.length === 1 && hands[0].isCupidGun) {
+        const h = hands[0];
+        const tipX = (h.indexTip.x + h.thumbTip.x) * 0.5;
+        const tipY = (h.indexTip.y + h.thumbTip.y) * 0.5;
+        if (!isPointInFace(tipX, tipY) && !isPointInFace(h.indexTip.x, h.indexTip.y)) {
+          if (now > state.cupidCooldownUntil) {
+            triggerCupidEffect({ x: tipX, y: tipY });
+          } else if (state.activeEffect === "cupid") {
+            state.cupidTip = { x: tipX, y: tipY };
+          }
+          return;
+        }
+      }
+
+      // 【第二组 · 脸内单指点触】非起雾时，单指点一下脸颊 -> 冒出 1 个泡泡
+      let touchingFaceNow = false;
+      if (state.faceDetected) {
+        for (const h of hands) {
+          if (!h.isSingleFinger || h.singleFingerId === null) continue;
+          const fx = h.hx(h.singleFingerId);
+          const fy = h.hy(h.singleFingerId);
+          if (isPointInFace(fx, fy)) {
+            touchingFaceNow = true;
+            if (!state.cheekTouchActive) {
+              state.cheekTouchActive = true;
+              const side = fx >= state.faceCenter.x ? "right" : "left";
+              activateExclusiveEffect("bubbles");
+              spawnBubbles(fx, fy, 1, side);
+              document.getElementById("status-text").textContent =
+                side === "right" ? "🫧 点触右脸 · 冒出 1 个泡泡向右上方扩散" : "🫧 点触左脸 · 冒出 1 个泡泡向左侧方扩散";
+            }
+            return;
+          }
+        }
+      }
+      if (!touchingFaceNow) {
+        state.cheekTouchActive = false;
+      }
+
+      // 【第一组 · 嘴部触发】张大嘴哈气 -> 立刻起雾 (50%透明 + 雨后水珠)
+      if (mouthOpen && now > state.fogCooldownUntil) {
+        triggerFogBreath(mouthCenter.x, mouthCenter.y);
+      }
+    }
+
+    // =========================================================================
+    // 7. 主渲染循环（正确的人像前景分割 + 严格互斥渲染）
+    // =========================================================================
+    function renderLoop(now) {
+      baseCtx.clearRect(0, 0, stageW, stageH);
+      fxCtx.clearRect(0, 0, stageW, stageH);
+
+      processVisionFrame(now);
+
+      // 1. 底图与人物渲染（若激活翅膀，则先画背景 -> 画后背大翅膀 -> 叠加人像前景）
+      if (cameraReady && videoEl.readyState >= 2) {
+        const vw = videoEl.videoWidth || 640;
+        const vh = videoEl.videoHeight || 480;
+        const scale = Math.max(stageW / vw, stageH / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        const dx = (stageW - dw) * 0.5;
+        const dy = (stageH - dh) * 0.5;
+
+        baseCtx.save();
+        baseCtx.translate(stageW, 0);
+        baseCtx.scale(-1, 1);
+        baseCtx.drawImage(videoEl, dx, dy, dw, dh);
+        baseCtx.restore();
+
+        if (state.activeEffect === "wings") {
+          state.wingsAlpha = Math.min(1, state.wingsAlpha + 0.18);
+          baseCtx.save();
+          baseCtx.globalAlpha = state.wingsAlpha;
+          drawRealisticAngelWings(
+            baseCtx,
+            state.shouldersPos.x * stageW,
+            state.shouldersPos.y * stageH,
+            state.faceWidth * stageW,
+            now
+          );
+          baseCtx.restore();
+
+          if (imageSegmenter) {
+            try {
+              const segTs = Math.max(lastSegTimestamp + 1, Math.floor(now));
+              lastSegTimestamp = segTs;
+              const seg = imageSegmenter.segmentForVideo(videoEl, segTs);
+              const confMask = seg?.confidenceMasks?.[0];
+              if (confMask) {
+                const mData = confMask.getAsFloat32Array();
+                const mw = confMask.width;
+                const mh = confMask.height;
+                if (maskCanvas.width !== mw || maskCanvas.height !== mh) {
+                  maskCanvas.width = mw;
+                  maskCanvas.height = mh;
+                }
+                const imgData = maskCtx.createImageData(mw, mh);
+                for (let i = 0; i < mData.length; i++) {
+                  const alpha = Math.max(0, Math.min(255, ((mData[i] - 0.35) / 0.35) * 255));
+                  const p = i * 4;
+                  imgData.data[p] = 255;
+                  imgData.data[p + 1] = 255;
+                  imgData.data[p + 2] = 255;
+                  imgData.data[p + 3] = alpha;
+                }
+                maskCtx.putImageData(imgData, 0, 0);
+
+                personCtx.clearRect(0, 0, stageW, stageH);
+                personCtx.save();
+                personCtx.translate(stageW, 0);
+                personCtx.scale(-1, 1);
+                personCtx.drawImage(maskCanvas, dx, dy, dw, dh);
+                personCtx.globalCompositeOperation = "source-in";
+                personCtx.drawImage(videoEl, dx, dy, dw, dh);
+                personCtx.restore();
+
+                baseCtx.drawImage(personCanvas, 0, 0);
+              }
+              if (seg && typeof seg.close === "function") {
+                seg.close();
+              }
+            } catch (_) {
+              // 忽略偶发分割帧异常
+            }
+          }
+        }
+      } else {
+        const bgGrad = baseCtx.createLinearGradient(0, 0, stageW, stageH);
+        bgGrad.addColorStop(0, "#1d1826");
+        bgGrad.addColorStop(0.5, "#2b2138");
+        bgGrad.addColorStop(1, "#181420");
+        baseCtx.fillStyle = bgGrad;
+        baseCtx.fillRect(0, 0, stageW, stageH);
+
+        if (state.activeEffect === "wings") {
+          state.wingsAlpha = Math.min(1, state.wingsAlpha + 0.12);
+          baseCtx.save();
+          baseCtx.globalAlpha = state.wingsAlpha;
+          drawRealisticAngelWings(baseCtx, stageW * 0.5, stageH * 0.62, stageW * 0.22, now);
+          baseCtx.restore();
+        }
+      }
+
+      // 第一组：哈气雾气（立刻 50% 透明）
+      if (state.activeEffect === "fog") {
+        if (state.fogWipingOut) {
+          state.fogOpacity = Math.max(0, state.fogOpacity - 0.045);
+          if (state.fogOpacity <= 0.01) {
+            state.fogWipingOut = false;
+            activateExclusiveEffect(null);
+            document.getElementById("status-text").textContent = "准备就绪 · 请做动作";
+          }
+        } else {
+          state.fogOpacity = 0.5;
+        }
+        if (state.fogOpacity > 0) {
+          fxCtx.save();
+          fxCtx.globalAlpha = state.fogOpacity;
+          fxCtx.drawImage(fogCanvas, 0, 0);
+          fxCtx.restore();
+        }
+      }
+
+      // 第二组：脸颊泡泡（可在脸上出现，右脸向右上方、左脸向左侧方，70% 透明，物理排斥不堆叠）
+      if (state.activeEffect === "bubbles") {
+        if (state.simMode === "bubbles" && now - state.lastBubbleSpawn > 520) {
+          const simSide = Math.random() < 0.5 ? "left" : "right";
+          const pt = simSide === "left" ? state.leftCheek : state.rightCheek;
+          spawnBubbles(pt.x, pt.y, 1, simSide);
+        }
+
+        for (let i = 0; i < state.bubbles.length; i++) {
+          for (let j = i + 1; j < state.bubbles.length; j++) {
+            const b1 = state.bubbles[i];
+            const b2 = state.bubbles[j];
+            const dx = b2.x - b1.x;
+            const dy = b2.y - b1.y;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const minDist = (b1.r + b2.r) * 1.2;
+            if (dist < minDist) {
+              const push = ((minDist - dist) / minDist) * 1.6;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b1.vx -= nx * push;
+              b1.vy -= ny * push;
+              b2.vx += nx * push;
+              b2.vy += ny * push;
+            }
+          }
+        }
+
+        for (let i = state.bubbles.length - 1; i >= 0; i--) {
+          const b = state.bubbles[i];
+          b.x += b.vx + Math.sin(now * 0.005 + b.wobble) * 0.35;
+          b.y += b.vy;
+          b.vx *= 0.988;
+          b.vy *= 0.988;
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            state.bubbles.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.min(0.7, b.life * 1.15 * 0.7);
+
+          const bGrad = fxCtx.createRadialGradient(b.x, b.y, b.r * 0.15, b.x, b.y, b.r);
+          bGrad.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+          bGrad.addColorStop(0.68, "rgba(210, 238, 255, 0.2)");
+          bGrad.addColorStop(0.88, "rgba(255, 195, 240, 0.44)");
+          bGrad.addColorStop(0.96, "rgba(175, 245, 255, 0.68)");
+          bGrad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+          fxCtx.fillStyle = bGrad;
+          fxCtx.beginPath();
+          fxCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          fxCtx.fill();
+
+          fxCtx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+          fxCtx.lineWidth = 1.2;
+          fxCtx.stroke();
+
+          fxCtx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          fxCtx.beginPath();
+          fxCtx.ellipse(b.x - b.r * 0.36, b.y - b.r * 0.36, b.r * 0.22, b.r * 0.11, -Math.PI / 4, 0, Math.PI * 2);
+          fxCtx.fill();
+
+          fxCtx.strokeStyle = "rgba(225, 250, 255, 0.78)";
+          fxCtx.lineWidth = Math.max(1.2, b.r * 0.08);
+          fxCtx.beginPath();
+          fxCtx.arc(b.x, b.y, b.r * 0.76, 0.25, 1.35);
+          fxCtx.stroke();
+
+          fxCtx.restore();
+        }
+
+        if (state.bubbles.length === 0 && !state.simMode) {
+          activateExclusiveEffect(null);
+          document.getElementById("status-text").textContent = "准备就绪 · 请做动作";
+        }
+      }
+
+      // 第三组：丘比特全屏大爱心 + 指尖小爱心 (严格持续 1.5s)
+      if (state.activeEffect === "cupid") {
+        const isWithinDuration = now < state.cupidActiveUntil || state.simMode === "cupid";
+        if (isWithinDuration) {
+          spawnCupidSmallHearts(state.cupidTip.x, state.cupidTip.y, 2);
+        } else {
+          document.getElementById("cupid-frame-overlay").classList.remove("active");
+          if (state.cupidHearts.length === 0) {
+            activateExclusiveEffect(null);
+            document.getElementById("status-text").textContent = "准备就绪 · 请做动作";
+          }
+        }
+        for (let i = state.cupidHearts.length - 1; i >= 0; i--) {
+          const h = state.cupidHearts[i];
+          h.x += h.vx;
+          h.y += h.vy;
+          h.life -= h.decay;
+          if (h.life <= 0) {
+            state.cupidHearts.splice(i, 1);
+            continue;
+          }
+          drawSmallHeart(fxCtx, h.x, h.y, h.size, h.rot, h.life);
+        }
+      }
+
+      // 第五组：闭眼复古听歌（20% 粉色滤镜 + 两侧柔光藤蔓花朵与环绕音符）
+      if (state.activeEffect === "music") {
+        state.musicAlpha = Math.min(1, state.musicAlpha + 0.1);
+        document.getElementById("pink-music-filter").classList.add("active");
+        fxCtx.save();
+        fxCtx.globalAlpha = state.musicAlpha;
+        drawMusicVinesAndNotes(fxCtx, state.faceWidth, now);
+        fxCtx.restore();
+      }
+
+      // 面部防遮挡：除雾气与脸颊泡泡外，其余前景粒子/光晕自动避让人脸区域
+      if (state.activeEffect === "cupid" || state.activeEffect === "music") {
+        punchFaceProtectionHole(fxCtx);
+      }
+
+      // 若正在录制视频，将所有视觉图层实时合成写入录制画布
+      if (isRecording) {
+        recordCtx.clearRect(0, 0, stageW, stageH);
+        recordCtx.drawImage(baseCanvas, 0, 0);
+        recordCtx.drawImage(fxCanvas, 0, 0);
+
+        if (document.getElementById("pink-music-filter").classList.contains("active")) {
+          recordCtx.fillStyle = "rgba(255, 165, 205, 0.20)";
+          recordCtx.fillRect(0, 0, stageW, stageH);
+        }
+
+        if (document.getElementById("cupid-frame-overlay").classList.contains("active")) {
+          recordCtx.save();
+          recordCtx.scale(stageW / 1000, stageH / 1000);
+          const heartPath = new Path2D(
+            "M500,985 C500,985 15,715 15,325 C15,120 165,15 320,15 C418,15 475,75 500,140 C525,75 582,15 680,15 C835,15 985,120 985,325 C985,715 500,985 500,985 Z"
+          );
+          const g = recordCtx.createLinearGradient(0, 0, 1000, 1000);
+          g.addColorStop(0, "#ffc2e0");
+          g.addColorStop(0.28, "#ff3b9a");
+          g.addColorStop(0.68, "#ff85c2");
+          g.addColorStop(1, "#d8006b");
+          recordCtx.shadowColor = "rgba(255, 95, 172, 0.82)";
+          recordCtx.shadowBlur = 22;
+          recordCtx.lineJoin = "round";
+          recordCtx.lineWidth = 38;
+          recordCtx.strokeStyle = g;
+          recordCtx.stroke(heartPath);
+          recordCtx.lineWidth = 3.5;
+          recordCtx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          recordCtx.stroke(heartPath);
+          recordCtx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 8. 面板演示按钮 & 摄像头/MediaPipe 初始化
+    // =========================================================================
+    function bindControls() {
+      const fogStampBar = document.getElementById("fog-stamp-bar");
+      document.querySelectorAll(".guide-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.sim;
+          const isSame = state.simMode === mode;
+          document.querySelectorAll(".guide-item-btn").forEach((b) => b.classList.remove("active-mode"));
+          fogStampBar.classList.add("hidden");
+
+          if (isSame) {
+            state.simMode = null;
+            activateExclusiveEffect(null);
+            document.getElementById("status-text").textContent = "已切回摄像头自动识别模式";
+            return;
+          }
+
+          state.simMode = mode;
+          btn.classList.add("active-mode");
+          if (mode === "fog") {
+            fogStampBar.classList.remove("hidden");
+            triggerFogBreath(0.5, 0.6);
+          } else if (mode === "bubbles") {
+            activateExclusiveEffect("bubbles");
+            spawnBubbles(state.rightCheek.x, state.rightCheek.y, 1, "right");
+            document.getElementById("status-text").textContent = "🫧 演示：单指点脸冒 1 个泡泡（70%透明）";
+          } else if (mode === "cupid") {
+            triggerCupidEffect({ x: 0.68, y: 0.52 });
+          } else if (mode === "wings") {
+            activateExclusiveEffect("wings");
+            document.getElementById("status-text").textContent = "🪽 演示：超写实天使羽毛大翅膀";
+          } else if (mode === "music") {
+            activateExclusiveEffect("music");
+            soundFX.startMusicBox();
+            document.getElementById("status-text").textContent = "🎶 演示：闭眼复古听歌（20% 粉色滤镜）";
+          }
+        });
+      });
+
+      document.querySelectorAll(".stamp-btn").forEach((sBtn) => {
+        sBtn.addEventListener("click", () => {
+          const shape = sBtn.dataset.shape;
+          if (shape === "wipe") {
+            state.fogWipingOut = true;
+            return;
+          }
+          if (state.activeEffect !== "fog") triggerFogBreath(0.5, 0.6);
+          const cx = stageW * (0.25 + Math.random() * 0.5);
+          const cy = stageH * (0.25 + Math.random() * 0.5);
+          if (shape === "smile") {
+            eraseFogAt(cx - 14, cy - 10, 6);
+            eraseFogAt(cx + 14, cy - 10, 6);
+            for (let a = 0.2; a <= Math.PI - 0.2; a += 0.15) {
+              eraseFogAt(cx + Math.cos(a) * 24, cy + Math.sin(a) * 22, 6);
+            }
+          } else if (shape === "star") {
+            for (let k = 0; k < 5; k++) {
+              const a1 = (k * 4 * Math.PI) / 5 - Math.PI / 2;
+              const a2 = ((k + 1) * 4 * Math.PI) / 5 - Math.PI / 2;
+              eraseFogStroke(cx + Math.cos(a1) * 30, cy + Math.sin(a1) * 30, cx + Math.cos(a2) * 30, cy + Math.sin(a2) * 30, 6);
+            }
+          } else if (shape === "heart") {
+            let prev = null;
+            for (let t = 0; t <= Math.PI * 2; t += 0.15) {
+              const hx = cx + 16 * Math.pow(Math.sin(t), 3) * 1.8;
+              const hy = cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 1.8;
+              if (prev) eraseFogStroke(prev.x, prev.y, hx, hy, 6);
+              prev = { x: hx, y: hy };
+            }
+          }
+        });
+      });
+
+      document.getElementById("clear-all-fx-btn").addEventListener("click", () => {
+        state.simMode = null;
+        document.querySelectorAll(".guide-item-btn").forEach((b) => b.classList.remove("active-mode"));
+        fogStampBar.classList.add("hidden");
+        activateExclusiveEffect(null);
+        document.getElementById("status-text").textContent = "已重置所有特效";
+      });
+
+      let mouseDrawing = false;
+      let lastMousePos = null;
+      fxCanvas.addEventListener("pointerdown", (e) => {
+        if (state.activeEffect !== "fog") return;
+        mouseDrawing = true;
+        const rect = fxCanvas.getBoundingClientRect();
+        const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        eraseFogAt(pt.x, pt.y, 16);
+        lastMousePos = pt;
+      });
+      fxCanvas.addEventListener("pointermove", (e) => {
+        if (!mouseDrawing || state.activeEffect !== "fog") return;
+        const rect = fxCanvas.getBoundingClientRect();
+        const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        if (lastMousePos) {
+          eraseFogStroke(lastMousePos.x, lastMousePos.y, pt.x, pt.y, 16);
+        } else {
+          eraseFogAt(pt.x, pt.y, 16);
+        }
+        lastMousePos = pt;
+      });
+      window.addEventListener("pointerup", () => {
+        mouseDrawing = false;
+        lastMousePos = null;
+      });
+
+      const recordBtn = document.getElementById("record-btn");
+      const recordLabel = document.getElementById("record-label");
+
+      function formatRecTime(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const ss = String(totalSec % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function startVideoRecording() {
+        if (typeof MediaRecorder === "undefined") return;
+        soundFX.playClick(740, 0.08);
+        recordedChunks = [];
+
+        const mimeCandidates = [
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm",
+          "video/mp4"
+        ];
+        const mimeType = mimeCandidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+
+        try {
+          const stream = recordCanvas.captureStream(30);
+          mediaRecorder = mimeType
+            ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4000000 })
+            : new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const finalType = mediaRecorder.mimeType || "video/webm";
+            const ext = finalType.includes("mp4") ? "mp4" : "webm";
+            const blob = new Blob(recordedChunks, { type: finalType });
+            if (recordedVideoUrl) URL.revokeObjectURL(recordedVideoUrl);
+            recordedVideoUrl = URL.createObjectURL(blob);
+
+            const previewVideo = document.getElementById("recorded-preview-video");
+            const downloadLink = document.getElementById("download-video-link");
+            previewVideo.src = recordedVideoUrl;
+            downloadLink.href = recordedVideoUrl;
+            downloadLink.download = `y2k-photobooth-${Date.now()}.${ext}`;
+            document.getElementById("snapshot-date").textContent = new Date().toLocaleDateString();
+            document.getElementById("snapshot-modal").classList.add("active");
+          };
+
+          isRecording = true;
+          recStartTime = performance.now();
+          mediaRecorder.start(120);
+
+          recordBtn.classList.add("recording");
+          recordLabel.textContent = "00:00";
+          recTimerInterval = setInterval(() => {
+            recordLabel.textContent = formatRecTime(performance.now() - recStartTime);
+          }, 250);
+        } catch (err) {
+          isRecording = false;
+        }
+      }
+
+      function stopVideoRecording() {
+        if (!isRecording) return;
+        isRecording = false;
+        soundFX.playShutter();
+        if (recTimerInterval) {
+          clearInterval(recTimerInterval);
+          recTimerInterval = null;
+        }
+        recordBtn.classList.remove("recording");
+        recordLabel.textContent = "REC";
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+
+      recordBtn.addEventListener("click", () => {
+        if (isRecording) {
+          stopVideoRecording();
+        } else {
+          startVideoRecording();
+        }
+      });
+
+      document.getElementById("close-snapshot-btn").addEventListener("click", () => {
+        const previewVideo = document.getElementById("recorded-preview-video");
+        previewVideo.pause();
+        document.getElementById("snapshot-modal").classList.remove("active");
+      });
+
+      document.getElementById("skip-camera-btn").addEventListener("click", () => {
+        document.getElementById("mac-loading-modal").style.display = "none";
+        document.getElementById("status-text").textContent = "演示模式 · 点击右上角体验 5 大特效";
+      });
+    }
+
+    async function initInteractiveStage() {
+      bindControls();
+      requestAnimationFrame(renderLoop);
+
+      const loadingModal = document.getElementById("mac-loading-modal");
+      const loadingText = document.getElementById("loading-status-text");
+      const progressBar = document.getElementById("loading-progress-bar");
+
+      try {
+        progressBar.style.width = "35%";
+        loadingText.textContent = "正在请求摄像头权限...";
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        cameraReady = true;
+
+        progressBar.style.width = "70%";
+        loadingText.textContent = "正在加载面部表情、手势与人像分割模型...";
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          outputFaceBlendshapes: true,
+          numFaces: 1
+        });
+
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 2
+        });
+
+        try {
+          imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            outputCategoryMask: false,
+            outputConfidenceMasks: true
+          });
+        } catch (_) {
+          imageSegmenter = null;
+        }
+
+        progressBar.style.width = "100%";
+        loadingText.textContent = "系统就绪！";
+        setTimeout(() => {
+          loadingModal.style.display = "none";
+        }, 350);
+      } catch (err) {
+        loadingText.textContent = "未检测到摄像头或权限被拒绝，已自动切换为演示模式。";
+        progressBar.style.width = "100%";
+        setTimeout(() => {
+          loadingModal.style.display = "none";
+        }, 1200);
+      }
+    }
+  </script>
+</body>
+</html>
